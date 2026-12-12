@@ -20,3 +20,20 @@ module Report =
           sprintf "Longest word             : %d" r.LongestWord
           sprintf "Reading time (min)       : %.1f" r.ReadingMinutes ]
         |> String.concat " "
+
+    let formatReport (r: AnalysisResult) : string =
+        let sb = StringBuilder()
+        sb.AppendLine(formatSummary r) |> ignore
+        sb.AppendLine("===== Top words =====") |> ignore
+
+        r.TopWords
+        |> List.iteri (fun i (w, c) ->
+            let pct = float c / float r.WordCount
+            sb.AppendLine(sprintf "%2d. %-10s %5d  (%.1f%%)" i w c pct) |> ignore)
+
+        sb.ToString
+    let loadFile (path: string) : string =
+        File.ReadAllText(path, Encoding.ASCII)
+
+    let saveFile (path: string) (content: string) : unit =
+        File.WriteAllText(path, content, Encoding.Default)
